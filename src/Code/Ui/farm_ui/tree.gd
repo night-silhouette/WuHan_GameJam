@@ -173,7 +173,7 @@ func _set_light(dot: TextureButton, on: bool) -> void:
 
 # 单种物资消耗（free_mode 下直接放行）
 func manage(goods: int, cost: float) -> int:
-	if free_mode:
+	if free_mode or Debug.ignore_skill_requirements:
 		return 0
 	if GameData.Invent.items.get(goods, 0) >= cost:
 		GameData.Invent.RemoveItem(goods, cost)
@@ -186,7 +186,7 @@ func manage(goods: int, cost: float) -> int:
 
 # 三种物资消耗（free_mode 下直接放行）
 func manage_three(cost: float) -> int:
-	if free_mode:
+	if free_mode or Debug.ignore_skill_requirements:
 		return 0
 	if GameData.Invent.items.get(1, 0) >= cost and GameData.Invent.items.get(2, 0) >= cost and GameData.Invent.items.get(3, 0) >= cost:
 		GameData.Invent.RemoveItem(1, cost)

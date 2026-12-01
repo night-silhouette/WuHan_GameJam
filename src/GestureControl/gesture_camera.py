@@ -78,7 +78,7 @@ def classify(points):
         pip_angle = angle(points[base], points[base+1], points[base+3])
         dip_angle = angle(points[base+1], points[base+2], points[base+3])
         farther = distance(points[base+3], points[0]) > distance(points[base+1], points[0]) * 1.08
-        extended.append(pip_angle > 155 and dip_angle > 150 and farther)
+        extended.append(pip_angle > 145 and dip_angle > 140 and farther)
         folded.append(pip_angle < 125 or distance(points[base+3], points[0]) < distance(points[base+1], points[0]) * 0.95)
     palm = distance(points[5], points[17])
     thumb_open = (angle(points[1], points[2], points[4]) > 150
@@ -97,16 +97,25 @@ def classify(points):
 
 
 class StableGesture:
-    def __init__(self, hold=0.45):
+    def __init__(self, hold=0.45, dropout_grace=0.12):
         self.hold = hold
+        self.dropout_grace = dropout_grace
         self.candidate = None
         self.since = 0.0
+        self.last_seen = 0.0
 
     def update(self, candidate, now):
+        if candidate is None:
+            # Never emit during a missing frame; only preserve the timer briefly.
+            if now - self.last_seen > self.dropout_grace:
+                self.candidate = None
+                self.since = now
+            return None
         if candidate != self.candidate:
             self.candidate = candidate
             self.since = now
-        if candidate is not None and now - self.since >= self.hold:
+        self.last_seen = now
+        if now - self.since >= self.hold:
             return candidate
         return None
 
@@ -153,9 +162,9 @@ def run_camera(args, sock):
         base_options=python.BaseOptions(model_asset_path=str(model)),
         running_mode=vision.RunningMode.VIDEO,
         num_hands=1,
-        min_hand_detection_confidence=0.65,
-        min_hand_presence_confidence=0.65,
-        min_tracking_confidence=0.65,
+        min_hand_detection_confidence=0.5,
+        min_hand_presence_confidence=0.5,
+        min_tracking_confidence=0.5,
     )
     capture = cv2.VideoCapture(args.camera)
     if not capture.isOpened():
