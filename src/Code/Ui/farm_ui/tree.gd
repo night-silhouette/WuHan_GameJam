@@ -106,7 +106,7 @@ func init_dots() -> void:
 	var h_max: int = s.havesting_level >= 7
 	havest.set_dot_data(
 		"收割范围 %d" % min(s.havesting_level + 2, 7),
-		-1 if h_max else s.havesting_level, tex_flower, 0 if h_max else s.get_field_upgrade_cost())
+		-1 if h_max else s.havesting_level, tex_flower, 0 if h_max else s.get_havest_upgrade_cost())
 
 	var p_max: int = s.planting_level >= 7
 	plant.set_dot_data(

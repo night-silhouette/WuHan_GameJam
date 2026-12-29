@@ -58,9 +58,9 @@ var mashroom = false:
 			m.emit()
 
 
-var auto_water_cost = 5000000
-var auto_plant_cost = 10000
-var auto_havest_cost= 100000
+var auto_water_cost = 300
+var auto_plant_cost = 50
+var auto_havest_cost = 150
 
 signal filed_expand()
 ##获取价值
@@ -77,7 +77,7 @@ func GetValue(CropId: int) -> float:
 	
 
 func upgrade_value(good: int) -> float:
-	var cost := get_value_upgrade_cost(good-1)
+	var cost := get_value_upgrade_cost(good)
 
 	value_level[good-1] += 1
 
@@ -87,7 +87,7 @@ func upgrade_value(good: int) -> float:
 ##获取升级费用
 func get_value_upgrade_cost(good: int) -> float:
 	var level :int = value_level[good-1]
-	return 9.95 * pow(3.5, level)   # 原来是 4.275
+	return ceil(3.0 * pow(1.8, level))
 	
 	
 ##获取数量
@@ -126,7 +126,7 @@ func get_expected_quantity() -> float:
 	)
 ##升级花费
 func get_quantity_upgrade_cost() -> float:
-	return 198.9 * pow(2.8, quantity_level)
+	return 3.0 * ceil(10.0 * pow(1.6, quantity_level))
 	
 ##获取信息	
 func upgrade_quantity() -> Dictionary:
@@ -153,7 +153,7 @@ func GetWateringRange() -> int:
 	
 
 func get_watering_upgrade_cost() -> float:
-	return 497.3 * pow(2.2, watering_level)
+	return ceil(15.0 * pow(1.6, watering_level))
 	
 func upgrade_watering() -> Dictionary:
 	var cost := get_watering_upgrade_cost()
@@ -174,7 +174,7 @@ func GetPalentRange() -> int:
 	
 
 func get_palent_upgrade_cost() -> float:
-	return 497.3 * pow(2.2, planting_level)/5
+	return ceil(10.0 * pow(1.6, planting_level))
 
 ##收割范围	
 func GetHavestRange() -> int:
@@ -182,7 +182,7 @@ func GetHavestRange() -> int:
 	
 
 func get_havest_upgrade_cost() -> float:
-	return 497.3 * pow(2.2, planting_level)/3
+	return ceil(10.0 * pow(1.6, havesting_level))
 	
 ##获取田地数量
 func GetFieldCount() -> int:
@@ -192,7 +192,7 @@ func GetFieldCount() -> int:
 func get_field_upgrade_cost() -> float:
 	var level : int = field_level
 
-	return 99.5 * pow(2.8, level - 1)
+	return ceil(10.0 * pow(1.8, level - 1))
 	
 func upgrade_field() -> Dictionary:
 	var cost := get_field_upgrade_cost()
@@ -220,7 +220,7 @@ func upgrade_field() -> Dictionary:
 func GetRotUpgradeCost(good: int) -> float:
 	var level :int = rot_level[good-1]
 
-	return 49.7 * pow(1.5, level)
+	return ceil(5.0 * pow(1.3, level))
 	
 	
 	
