@@ -1,77 +1,56 @@
 extends Control
-@export var baby : Texture
-@export var gaokao : Texture
-@export var graduate : Texture
-var cost := [1000000,1000000000,1000000000000]
+@export var baby: Texture
+@export var gaokao: Texture
+@export var graduate: Texture
+var cost := [1000000, 1000000000, 1000000000000]
 
 @onready var button := $TextureButton/Sprite2D
 @export var label := Label
-# Called when the node enters the scene tree for the first time.
-var apple: = 0
-var flower:  = 0
-var mushroom: = 0
+var _settling := false
+
 func _ready() -> void:
 	_refresh()
 	SignalBus.DataChange.connect(_check)
+	call_deferred("_check")
 
-func _refresh():
-	match GameData.GameState:
-		1:
-			button.texture = baby
-			label.text = Util.FormatNumber(cost[0])
-		2:
-			button.texture = gaokao
-			label.text = Util.FormatNumber(cost[1])
-		3:
-			button.texture = graduate
-			label.text = Util.FormatNumber(cost[2])
-			
-	
-	
-		
-func _check():
-	var a = GameData.Invent.items.get(Const.CropId.Apple, 0)
-	var f = GameData.Invent.items.get(Const.CropId.Flower, 0)
-	var m = GameData.Invent.items.get(Const.CropId.Mushroom, 0)
-	var sum = a + f + m
+func _refresh() -> void:
+	if GameData.GameState > 3:
+		return
+	button.texture = [baby, gaokao, graduate][GameData.GameState - 1]
+	label.text = Util.FormatNumber(cost[GameData.GameState - 1])
 
-	if sum > cost[GameData.GameState]:
-		# 累计（用于最终结局判定）
-		apple += a
-		flower += f
-		mushroom += m
+func _check() -> void:
+	if _settling or GameData.GameState > 3:
+		return
+	var a: int = GameData.Invent.items.get(Const.CropId.Apple, 0)
+	var f: int = GameData.Invent.items.get(Const.CropId.Flower, 0)
+	var m: int = GameData.Invent.items.get(Const.CropId.Mushroom, 0)
+	var total := a + f + m
+	var required: int = cost[GameData.GameState - 1]
+	if total < required:
+		return
+	_settling = true
+	GameData.submitted[Const.CropId.Apple] += a
+	GameData.submitted[Const.CropId.Flower] += f
+	GameData.submitted[Const.CropId.Mushroom] += m
+	SignalBus.StageRain.emit(a, f, m)
+	# 先完成全部状态变更，再通知 UI，避免扣款信号递归触发阶段结算。
+	GameData.Invent.items[Const.CropId.Apple] = total - required
+	GameData.Invent.items[Const.CropId.Flower] = 0
+	GameData.Invent.items[Const.CropId.Mushroom] = 0
+	GameData.Invent.rot_timer = 0.0
+	GameData.GameState += 1
+	_refresh()
+	SignalBus.DataChange.emit()
+	GameData.SaveGame()
+	if GameData.GameState >= 4:
+		SignalBus.ChangeSence.emit(GameData.GetResumeScene())
+	else:
+		Util.setTime(10, func():
+			SignalBus.Ready.emit()
+			_settling = false
+			_check()
+		)
 
-		# 每一阶段结束：按本阶段提交比例下一场混合雨
-		SignalBus.StageRain.emit(a, f, m)
-
-		# 结算：清空 + 保留溢出 + 推进阶段
-		var index = sum - cost[GameData.GameState]
-		GameData.Invent.RemoveItem(Const.CropId.Apple, a)
-		GameData.Invent.RemoveItem(Const.CropId.Flower, f)
-		GameData.Invent.RemoveItem(Const.CropId.Mushroom, m)
-		GameData.Invent.AddItem(Const.CropId.Apple, index)
-		GameData.GameState += 1
-
-		# 最终阶段结束后做结局判定
-		if GameData.GameState >= 4:
-			var counts := {
-				Const.CropId.Apple: apple,
-				Const.CropId.Flower: flower,
-				Const.CropId.Mushroom: mushroom,
-			}
-			var best: int = counts.keys()[0]
-			for c in counts:
-				if counts[c] > counts[best]:
-					best = c
-			match best:
-				Const.CropId.Apple:   SignalBus.ChangeSence.emit("res://Code/Scene/end_apple.tscn");
-				Const.CropId.Flower:  SignalBus.ChangeSence.emit("res://Code/Scene/end_flower.tscn");
-				Const.CropId.Mushroom: SignalBus.ChangeSence.emit("res://Code/Scene/end_mushroom.tscn");	
-				pass
-		Util.setTime(10,func( ): SignalBus.Ready.emit())
-		
-		
-
-	
 func _next_status_down() -> void:
-	SignalBus.InventoryRot.emit()
+	_check()

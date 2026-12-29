@@ -41,10 +41,10 @@ func SizeChange(s:int)->void:
 		f.y=j/s
 		j+=1
 	
-	Util.setTime(0.1,func():
-		for f in FieldActiveList:
-			GameData.F.GetPlot(f.x,f.y).CropId=Const.CropId.Nil
-		)
+	for f in FieldActiveList:
+		var crop := GameData.F.GetPlot(f.x, f.y)
+		f.cropId = crop.CropId
+		f.level = crop.Level
 
 func RangeOp(Obj:Vector2,size:int)->Array[Vector2]:
 	var ex:int
@@ -77,31 +77,42 @@ func RangeOp(Obj:Vector2,size:int)->Array[Vector2]:
 				res.push_back(Vector2(i+Obj.x,j+Obj.y))
 		return res
 	
+var _harvest_running := false
+var _water_running := false
+
+func _auto_harvest() -> void:
+	if _harvest_running:
+		return
+	_harvest_running = true
+	while is_inside_tree():
+		await get_tree().create_timer(3.0, false).timeout
+		if not can_process():
+			continue
+		for c: FieldPerform in FieldActiveList:
+			c.sickle()
+
+func _auto_water() -> void:
+	if _water_running:
+		return
+	_water_running = true
+	while is_inside_tree():
+		await get_tree().create_timer(3.0, false).timeout
+		if not can_process():
+			continue
+		for c: FieldPerform in FieldActiveList:
+			c.Watering1()
+		await get_tree().create_timer(3.0, false).timeout
+		for c: FieldPerform in FieldActiveList:
+			c.Watering2()
+
 func _ready() -> void:
-	
-	SkillTree.havest.connect(func():
-		while true:
-			await get_tree().create_timer(3.0).timeout
-			for c:FieldPerform in FieldActiveList:
-				c.sickle()
-		
-		
-		)
-	SkillTree.water.connect(func():
-		while true:
-			await get_tree().create_timer(3.0).timeout
-			for c:FieldPerform in FieldActiveList:
-				c.Watering1()
-			await get_tree().create_timer(3.0).timeout
-			for c:FieldPerform in FieldActiveList:
-				c.Watering2()
-		
-		)
-	
-	
-	
-	
-	Size=2
+	SkillTree.havest.connect(_auto_harvest)
+	SkillTree.water.connect(_auto_water)
+	Size = GameData.F.currentSize
+	if SkillTree.auto_havest:
+		_auto_harvest()
+	if SkillTree.auto_water:
+		_auto_water()
 	
 	var children=grid_container.get_children()
 	for child:FieldPerform in children:

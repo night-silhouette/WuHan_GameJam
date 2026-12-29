@@ -9,5 +9,5 @@ func _enter_game() -> void:
 	# 防止重复触发
 	set_process_unhandled_input(false)
 	# 切换到游戏场景（用你之前的场景管理器）
-	SignalBus.ChangeSence.emit("res://Code/Scene/status/chlid_sence.tscn")
+	SignalBus.ChangeSence.emit(GameData.GetResumeScene())
 	SignalBus.ChangeUi.emit("res://Code/Ui/defaultUi/default_ui.tscn")

@@ -11,7 +11,7 @@ var growthProgress: float = 0.0: # 生长进度
 		@warning_ignore("integer_division")
 		if value<Const.GrowthLevel/2:
 			Level=0
-		if Const.GrowthLevel>value and value>Const.GrowthLevel/2:
+		if Const.GrowthLevel>value and value>=Const.GrowthLevel/2:
 			Level=1
 		if Const.GrowthLevel<=value:
 			Level=2

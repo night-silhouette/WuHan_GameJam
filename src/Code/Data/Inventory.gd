@@ -28,6 +28,8 @@ func RemoveItem(itemId: int, amount: int = 1) -> void:
 	print("背包更新，当前物品: ", items)
 
 func UpdateRot(delta: float) -> void:
+	if GameData.GameState > 3:
+		return
 	var stage: int = GameData.GameState  # 当前游戏阶段 1/2/3
 	rot_timer += delta
 
@@ -54,20 +56,12 @@ func UpdateRot(delta: float) -> void:
 		SignalBus.DataChange.emit()
 		SignalBus.InventoryRot.emit(crop_id, lost)
 
-# 存盘（保存当前资源实例到本地文件）
-func SaveGame() -> void:
-	@warning_ignore("return_value_discarded")
-	ResourceSaver.save(self, "user://inventory.tres")
-	print("背包数据保存成功！")
+# 存读档统一由 GameData 管理，保留原有调用入口。
+func SaveGame() -> Error:
+	return GameData.SaveGame()
 
 # 读盘（从本地文件加载，并将数据同步到当前对象的 items 中）
 func LoadGame() -> void:
-	if ResourceLoader.exists("user://inventory.tres"):
-		var loaded = ResourceLoader.load("user://inventory.tres") as Inventory
-		if loaded:
-			items = loaded.items # 将加载出来的物品字典赋给当前实例
-			print("背包数据加载成功！")
-	else:
-		print("未找到存档文件，使用默认空背包")
+	GameData.LoadGame()
 		
 		

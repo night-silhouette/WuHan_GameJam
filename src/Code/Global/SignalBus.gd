@@ -43,8 +43,13 @@ signal IsAutoPick
 
 func _ready() -> void:
 	SkillTree.pick.connect(AutoPick)
+var _auto_pick_running := false
+
 func AutoPick():
+		if _auto_pick_running:
+			return
+		_auto_pick_running = true
 		while true:
-			await get_tree().create_timer(2.0).timeout
+			await get_tree().create_timer(2.0, false).timeout
 			PickFlag=true
 			IsAutoPick.emit()

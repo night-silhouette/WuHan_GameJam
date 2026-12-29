@@ -6,7 +6,8 @@ func _ready() -> void:
 	pass # Replace with function body.
 
 func _on_long_button_button_down() -> void:
-	get_tree().quit()
+	if GameData.SaveGame() == OK:
+		get_tree().quit()
 	
 
 	
@@ -14,4 +15,5 @@ func _on_long_button_button_down() -> void:
 
 
 func _on_long_button_3_button_down() -> void:
-	GameData.Invent.SaveGame()
+	if GameData.SaveGame() == OK:
+		SignalBus.MessagePopu.emit("游戏进度已保存")

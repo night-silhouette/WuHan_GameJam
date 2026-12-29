@@ -1,13 +1,13 @@
 extends Node
 
 ## 显示三个结局的跳转面板。
-@export var show_ending_panel: bool = true:
+@export var show_ending_panel: bool = false:
 	set(value):
 		show_ending_panel = value
 		if is_instance_valid(_panel):
 			_panel.visible = value
 ## 技能树忽略物资需求且不扣费；仍保留等级上限。
-@export var ignore_skill_requirements: bool = true
+@export var ignore_skill_requirements: bool = false	
 const ENDINGS: Dictionary = {
 	"苹果结局": "res://Code/Scene/end_apple.tscn",
 	"花朵结局": "res://Code/Scene/end_flower.tscn",
